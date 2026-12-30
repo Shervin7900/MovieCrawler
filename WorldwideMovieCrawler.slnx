@@ -1,0 +1,1 @@
+<Solution><Project Path="src/MovieCrawler.Core/MovieCrawler.Core.csproj" /><Project Path="src/MovieCrawler.Infrastructure/MovieCrawler.Infrastructure.csproj" /><Project Path="src/MovieCrawler.Api/MovieCrawler.Api.csproj" /><Project Path="src/MovieCrawler.Worker/MovieCrawler.Worker.csproj" /></Solution>
