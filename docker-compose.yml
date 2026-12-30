@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-moviesdb}
+      POSTGRES_USER: ${POSTGRES_USER:-moviecrawler}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [movie_pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U ${POSTGRES_USER:-moviecrawler} -d ${POSTGRES_DB:-moviesdb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    ports: ["127.0.0.1:5432:5432"]
+  api:
+    image: worldwide-movie-crawler-api:latest
+    build: {context: ., dockerfile: Dockerfile, target: api}
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__MovieDatabase: Host=postgres;Port=5432;Database=${POSTGRES_DB:-moviesdb};Username=${POSTGRES_USER:-moviecrawler};Password=${POSTGRES_PASSWORD}
+      Seq__ServerUrl: http://seq:5341
+    depends_on:
+      postgres: {condition: service_healthy}
+      seq: {condition: service_started}
+    ports: ["8080:8080"]
+  worker:
+    image: worldwide-movie-crawler-worker:latest
+    build: {context: ., dockerfile: Dockerfile, target: worker}
+    environment:
+      ConnectionStrings__MovieDatabase: Host=postgres;Port=5432;Database=${POSTGRES_DB:-moviesdb};Username=${POSTGRES_USER:-moviecrawler};Password=${POSTGRES_PASSWORD}
+      Tmdb__Enabled: ${TMDB_ENABLED:-true}
+      Tmdb__ReadAccessToken: ${TMDB_READ_ACCESS_TOKEN:-}
+      Crawler__IntervalMinutes: ${CRAWLER_INTERVAL_MINUTES:-360}
+      Crawler__MaxPagesPerRun: ${CRAWLER_MAX_PAGES_PER_RUN:-5}
+      IMDb__Enabled: ${IMDB_ENABLED:-false}
+      IMDb__DatasetPath: /data/imdb/title.basics.tsv.gz
+      Seq__ServerUrl: http://seq:5341
+    volumes: [./datasets/imdb:/data/imdb:ro]
+    ports: ["127.0.0.1:9091:9091"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      seq: {condition: service_started}
+  seq:
+    image: datalust/seq:2024.3
+    environment: {ACCEPT_EULA: Y}
+    volumes: [seq_data:/data]
+    ports: ["127.0.0.1:8081:80","127.0.0.1:5341:5341"]
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--web.enable-lifecycle"]
+    volumes: ["./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro","prometheus_data:/prometheus"]
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on: [api,worker]
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes: ["grafana_data:/var/lib/grafana","./observability/grafana/provisioning:/etc/grafana/provisioning:ro","./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus]
+  vector:
+    image: timberio/vector:0.43.1-alpine
+    command: ["--config","/etc/vector/vector.yaml"]
+    volumes: ["./observability/vector/vector.yaml:/etc/vector/vector.yaml:ro","/var/run/docker.sock:/var/run/docker.sock:ro"]
+    depends_on: [seq]
+volumes:
+  movie_pgdata:
+  seq_data:
+  prometheus_data:
+  grafana_data:
