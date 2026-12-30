@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+datasets/
+*.user
+*.suo
+TestResults/
+.DS_Store
