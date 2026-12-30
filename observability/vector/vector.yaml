@@ -1,0 +1,30 @@
+data_dir: /var/lib/vector
+sources:
+  docker_logs:
+    type: docker_logs
+transforms:
+  to_clef:
+    type: remap
+    inputs: [docker_logs]
+    source: |
+      . = {
+        "@t": to_string!(.timestamp),
+        "@mt": to_string!(.message),
+        "SourceContext": "docker",
+        "Container": .container_name,
+        "Stream": .stream
+      }
+sinks:
+  seq:
+    type: http
+    inputs: [to_clef]
+    uri: http://seq:5341/ingest/clef
+    method: post
+    encoding: {codec: json}
+    framing: {method: newline_delimited}
+    request:
+      headers:
+        Content-Type: application/vnd.serilog.clef
+    batch:
+      max_events: 100
+      timeout_secs: 1
