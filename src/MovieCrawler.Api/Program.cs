@@ -7,7 +7,7 @@ builder.Host.UseSerilog((ctx, services, log) => log.Enrich.FromLogContext().Writ
 var cs = builder.Configuration.GetConnectionString("MovieDatabase") ?? throw new InvalidOperationException("MovieDatabase connection string is required.");
 builder.Services.AddDbContext<MovieDbContext>(o => o.UseNpgsql(cs));
 builder.Services.AddControllers(); builder.Services.AddEndpointsApiExplorer(); builder.Services.AddSwaggerGen();
-builder.Services.AddHealthChecks().AddNpgSql(cs);
+builder.Services.AddHealthChecks();
 var app = builder.Build();
 using (var scope = app.Services.CreateScope()) { await scope.ServiceProvider.GetRequiredService<MovieDbContext>().Database.EnsureCreatedAsync(); }
 app.UseSerilogRequestLogging(); app.UseDefaultFiles(); app.UseStaticFiles(); app.UseHttpMetrics();
