@@ -28,7 +28,7 @@ public sealed class CrawlerWorker(IServiceScopeFactory scopes,IHttpClientFactory
         var db=scope.ServiceProvider.GetRequiredService<MovieDbContext>();
         var http=clients.CreateClient("tmdb");
         var maxPages=Math.Clamp(config.GetValue("Crawler:MaxPagesPerRun",5),1,20);
-        foreach(var endpoint in new[]{"movie/now_playing","movie/upcoming","discover/movie?sort_by=popularity.desc"})
+        var run=new CrawlRun{Source="TMDB",StartedAt=DateTimeOffset.UtcNow,Status="Running"};\n        db.CrawlRuns.Add(run); await db.SaveChangesAsync(ct);\n        var imported=0;\n        foreach(var endpoint in new[]{"movie/now_playing","movie/upcoming","discover/movie?sort_by=popularity.desc"})
         for(var page=1;page<=maxPages;page++)
         {
             var separator=endpoint.Contains('?')?"&":"?";
@@ -55,6 +55,6 @@ public sealed class CrawlerWorker(IServiceScopeFactory scopes,IHttpClientFactory
             }
             await db.SaveChangesAsync(ct);
         }
-        logger.LogInformation("TMDB ingestion cycle completed.");
+        run.ItemsSeen=imported; run.Status="Completed"; run.FinishedAt=DateTimeOffset.UtcNow; await db.SaveChangesAsync(ct);\n        logger.LogInformation("TMDB ingestion cycle completed. Processed {MovieCount} records.",imported);
     }
 }
