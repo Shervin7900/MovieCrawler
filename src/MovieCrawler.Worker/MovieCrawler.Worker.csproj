@@ -1,1 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk.Worker"><ItemGroup><ProjectReference Include="../MovieCrawler.Core/MovieCrawler.Core.csproj" /><ProjectReference Include="../MovieCrawler.Infrastructure/MovieCrawler.Infrastructure.csproj" /><PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" /><PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0" /><PackageReference Include="Serilog.Extensions.Hosting" Version="9.0.0" /><PackageReference Include="Serilog.Sinks.Seq" Version="9.0.0" /><PackageReference Include="prometheus-net" Version="8.2.1" /></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <ItemGroup>
+    <ProjectReference Include="../MovieCrawler.Core/MovieCrawler.Core.csproj" />
+    <ProjectReference Include="../MovieCrawler.Infrastructure/MovieCrawler.Infrastructure.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="9.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.Seq" Version="9.0.0" />
+    <PackageReference Include="prometheus-net" Version="8.2.1" />
+  </ItemGroup>
+</Project>
