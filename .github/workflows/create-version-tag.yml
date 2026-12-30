@@ -1,6 +1,9 @@
 name: Create version tag
 
 on:
+  push:
+    paths:
+      - ".github/workflows/create-version-tag.yml"
   workflow_dispatch:
     inputs:
       bump:
@@ -34,7 +37,7 @@ jobs:
         id: version
         shell: bash
         env:
-          BUMP: ${{ inputs.bump }}
+          BUMP: ${{ inputs.bump || 'patch' }}
         run: |
           set -euo pipefail
 
