@@ -1,0 +1,83 @@
+name: Create version tag
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version increment to apply
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: create-version-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Calculate and push version tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calculate next semantic version
+        id: version
+        shell: bash
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -euo pipefail
+
+          git fetch --force --tags
+          latest="$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)"
+
+          if [[ -z "$latest" ]]; then
+            major=0
+            minor=0
+            patch=0
+          else
+            if [[ ! "$latest" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+              echo "::error::Latest version tag '$latest' is not valid vMAJOR.MINOR.PATCH."
+              exit 1
+            fi
+            major="${BASH_REMATCH[1]}"
+            minor="${BASH_REMATCH[2]}"
+            patch="${BASH_REMATCH[3]}"
+          fi
+
+          case "$BUMP" in
+            patch) patch=$((patch + 1)) ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            *) echo "::error::Unsupported version increment: $BUMP"; exit 1 ;;
+          esac
+
+          next_tag="v${major}.${minor}.${patch}"
+          if git rev-parse -q --verify "refs/tags/$next_tag" >/dev/null; then
+            echo "::error::Tag $next_tag already exists. Fetch tags and try again."
+            exit 1
+          fi
+
+          echo "tag=$next_tag" >> "$GITHUB_OUTPUT"
+          echo "Next version: $next_tag"
+
+      - name: Create and push annotated tag
+        shell: bash
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "MovieTime $TAG"
+          git push origin "refs/tags/$TAG"
