@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MovieCrawler.Core;
 using MovieCrawler.Infrastructure;
 namespace MovieCrawler.Api.Controllers;
 [ApiController]
@@ -23,4 +24,15 @@ public sealed class MoviesController(MovieDbContext db) : ControllerBase
     [HttpGet("movies/{id:long}/download-links")]
     public async Task<IActionResult> Links(long id,CancellationToken ct=default)
     { if(!await db.Movies.AnyAsync(x=>x.Id==id,ct))return NotFound();return Ok(await db.DownloadLinks.AsNoTracking().Where(x=>x.MovieId==id).ToListAsync(ct)); }
+    // Add authentication/authorization before exposing this administrative write endpoint publicly.
+    [HttpPost("movies/{id:long}/download-links")]
+    public async Task<IActionResult> AddLink(long id,[FromBody]AddDownloadLinkRequest request,CancellationToken ct=default)
+    {
+        if(!Uri.TryCreate(request.Url,UriKind.Absolute,out var uri)||(uri.Scheme!="https"&&uri.Scheme!="http"))return BadRequest("A valid HTTP(S) URL is required.");
+        if(!request.RightsConfirmed||string.IsNullOrWhiteSpace(request.LicenseEvidenceUrl))return BadRequest("Rights confirmation and licence evidence URL are required.");
+        var movie=await db.Movies.FindAsync([id],ct);if(movie is null)return NotFound();
+        var link=new MovieDownloadLink{MovieId=id,Url=uri.ToString(),Provider=request.Provider,LicenseType=request.LicenseType,LicenseEvidenceUrl=request.LicenseEvidenceUrl,CountryCode=request.CountryCode,IsVerified=false};
+        db.DownloadLinks.Add(link);await db.SaveChangesAsync(ct);return CreatedAtAction(nameof(Links),new{id},link);
+    }
 }
+public sealed record AddDownloadLinkRequest(string Url,string Provider,string LicenseType,string LicenseEvidenceUrl,string? CountryCode,bool RightsConfirmed);
