@@ -1,0 +1,13 @@
+{
+  "name": "Scryer — Worldwide Movie Library",
+  "short_name": "Scryer",
+  "description": "Discover films from around the world.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b17",
+  "theme_color": "#080d1b",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
