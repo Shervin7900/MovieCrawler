@@ -1,6 +1,6 @@
 {
-  "name": "Scyler — Worldwide Movie Library",
-  "short_name": "Scyler",
+  "name": "MovieTime — Worldwide Movie Library",
+  "short_name": "MovieTime",
   "description": "Discover films from around the world.",
   "start_url": "./",
   "scope": "./",
