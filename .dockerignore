@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+.git/
+.github/
+.vscode/
+.env
+.env.*
+!.env.example
+datasets/
+*.user
+*.suo
+TestResults/
