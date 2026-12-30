@@ -1,4 +1,4 @@
-const CACHE = "scryer-pwa-v4";
+const CACHE = "scryer-pwa-v5";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
