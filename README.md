@@ -17,7 +17,7 @@ The light-themed Framebase dashboard is served from the API root at `/`. It prov
 - Docker multi-stage builds and Compose
 - Prometheus metrics and Grafana dashboards
 - Vector container log collection and Seq log storage
-- TMDB and optional IMDb dataset ingestion adapters
+- TMDB metadata ingestion for now-playing, upcoming and discover feeds
 - Rights-cleared availability links only; no pirated copies, unauthorized torrents, or paid-service bypass links
 
 ## Run locally
@@ -47,7 +47,7 @@ docker compose ps
 
 ## Configuration
 
-See `.env.example`. Keep real credentials in your local `.env`; never commit secrets. IMDb datasets have their own usage terms and should only be used within the applicable license. Other metadata providers should be integrated only under their current API terms or a separate commercial license.
+See `.env.example`. Keep real credentials in your local `.env`; never commit secrets. IMDb bulk import is not included in this repository revision. IMDb datasets have their own usage terms and should only be integrated within the applicable license. Other metadata providers should be integrated only under their current API terms or a separate commercial license.
 
 ## Production hardening
 
